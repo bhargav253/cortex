@@ -1,0 +1,26 @@
+plan/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local model downloads and generated artifacts
+models/hf/*
+!models/hf/.gitkeep
+artifacts/
+results/
+
+# Large model/export binaries
+*.bin
+*.safetensors
+*.npz
+*.npy
+
+# Local environment
+.env
+.env.*

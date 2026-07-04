@@ -1,0 +1,127 @@
+order,scope,kernel,kind,input_shape,weight_shape,output_shape,macs,bytes_read,bytes_written,arithmetic_intensity_macs_per_byte,first_vortex_target,notes
+1,input,token embedding lookup,embedding lookup,1x4,50257x64,1x4x64,0,1056,1024,0.0000,No,Mostly indexed memory reads. Tokenizer stays on CPU.
+2,input,position embedding lookup,embedding lookup,1x4,2048x64,1x4x64,0,1056,1024,0.0000,No,Learned absolute position embeddings for this GPT-Neo model.
+3,input,embedding residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds token and position embeddings.
+4,block 0,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+5,block 0,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+6,block 0,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+7,block 0,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+8,block 0,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+9,block 0,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+10,block 0,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+11,block 0,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+12,block 0,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+13,block 0,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+14,block 0,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+15,block 0,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+16,block 0,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+17,block 0,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+18,block 0,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+19,block 1,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+20,block 1,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+21,block 1,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+22,block 1,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+23,block 1,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+24,block 1,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+25,block 1,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+26,block 1,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+27,block 1,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+28,block 1,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+29,block 1,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+30,block 1,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+31,block 1,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+32,block 1,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+33,block 1,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+34,block 2,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+35,block 2,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+36,block 2,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+37,block 2,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+38,block 2,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+39,block 2,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+40,block 2,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+41,block 2,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+42,block 2,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+43,block 2,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+44,block 2,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+45,block 2,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+46,block 2,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+47,block 2,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+48,block 2,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+49,block 3,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+50,block 3,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+51,block 3,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+52,block 3,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+53,block 3,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+54,block 3,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+55,block 3,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+56,block 3,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+57,block 3,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+58,block 3,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+59,block 3,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+60,block 3,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+61,block 3,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+62,block 3,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+63,block 3,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+64,block 4,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+65,block 4,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+66,block 4,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+67,block 4,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+68,block 4,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+69,block 4,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+70,block 4,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+71,block 4,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+72,block 4,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+73,block 4,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+74,block 4,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+75,block 4,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+76,block 4,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+77,block 4,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+78,block 4,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+79,block 5,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+80,block 5,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+81,block 5,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+82,block 5,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+83,block 5,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+84,block 5,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+85,block 5,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+86,block 5,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+87,block 5,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+88,block 5,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+89,block 5,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+90,block 5,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+91,block 5,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+92,block 5,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+93,block 5,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+94,block 6,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+95,block 6,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+96,block 6,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+97,block 6,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+98,block 6,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+99,block 6,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+100,block 6,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+101,block 6,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+102,block 6,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+103,block 6,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+104,block 6,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+105,block 6,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+106,block 6,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+107,block 6,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+108,block 6,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+109,block 7,ln_1,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension per token plus affine scale/bias.
+110,block 7,q_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+111,block 7,k_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+112,block 7,v_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17408,1024,0.8889,Yes,One learned projection for attention.
+113,block 7,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Computes which prior tokens each token attends to.
+114,block 7,causal mask,elementwise mask,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Maybe,Prevents attention to future tokens.
+115,block 7,softmax,reduction,1x16x4x4,-,1x16x4x4,0,1024,1024,0.0000,Yes,"Exponentiate, sum, and normalize along the key-token axis."
+116,block 7,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",-,1x16x4x4,1024,2048,1024,0.3333,Yes,Uses attention probabilities to mix value vectors.
+117,block 7,attention out_proj,linear / GEMM,1x4x64,64x64,1x4x64,16384,17664,1024,0.8767,Yes,Mixes attention head output back into hidden dimension.
+118,block 7,attention residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds attention result to block input.
+119,block 7,ln_2,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Reduction over hidden dimension before MLP.
+120,block 7,mlp c_fc,linear / GEMM,1x4x64,64x256,1x4x256,65536,67584,4096,0.9143,Yes,MLP expansion from hidden size to intermediate size.
+121,block 7,GELU,elementwise activation,1x4x256,-,1x4x256,0,4096,4096,0.0000,Yes,Activation function from config: gelu_new.
+122,block 7,mlp c_proj,linear / GEMM,1x4x256,256x64,1x4x64,65536,69888,1024,0.9242,Yes,MLP projection back to hidden size.
+123,block 7,MLP residual add,elementwise add,1x4x64 + 1x4x64,-,1x4x64,0,2048,1024,0.0000,Yes,Adds MLP output to attention residual stream.
+124,output,final ln_f,LayerNorm,1x4x64,gamma/beta 64,1x4x64,0,1536,1024,0.0000,Yes,Final normalization before vocabulary projection.
+125,output,lm_head,linear / GEMM,1x4x64,64x50257,1x4x50257,12865792,12866816,804112,0.9411,Later,Large vocab projection. Weight is tied with token embeddings in this model.
+126,output,greedy argmax,CPU sampling,1x50257,-,1,0,201028,8,0.0000,No,Sampling/selection should stay on CPU initially.
