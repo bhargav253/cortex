@@ -1,0 +1,269 @@
+order,phase,scope,kernel,kind,input_shape,output_shape,macs,weight_bytes_read,activation_bytes_read,activation_bytes_written,kv_cache_bytes_read,kv_cache_bytes_written,temp_bytes,bytes_read,bytes_written,total_bytes,arithmetic_intensity_macs_per_byte,notes
+1,prefill,input,token embedding lookup,embedding lookup,1x4,1x4x64,0,1024,32,1024,0,0,0,1056,1024,2080,0.000000,Indexed reads from token embedding table 50257x64.
+2,prefill,input,position embedding lookup,embedding lookup,1x4,1x4x64,0,1024,32,1024,0,0,0,1056,1024,2080,0.000000,Indexed reads from position table 2048x64.
+3,prefill,input,embedding residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+4,prefill,block 0,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+5,prefill,block 0,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+6,prefill,block 0,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+7,prefill,block 0,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+8,prefill,block 0,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+9,prefill,block 0,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+10,prefill,block 0,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+11,prefill,block 0,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+12,prefill,block 0,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+13,prefill,block 0,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+14,prefill,block 0,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+15,prefill,block 0,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+16,prefill,block 0,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+17,prefill,block 0,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+18,prefill,block 0,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+19,prefill,block 0,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+20,prefill,block 1,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+21,prefill,block 1,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+22,prefill,block 1,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+23,prefill,block 1,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+24,prefill,block 1,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+25,prefill,block 1,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+26,prefill,block 1,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+27,prefill,block 1,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+28,prefill,block 1,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+29,prefill,block 1,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+30,prefill,block 1,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+31,prefill,block 1,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+32,prefill,block 1,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+33,prefill,block 1,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+34,prefill,block 1,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+35,prefill,block 1,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+36,prefill,block 2,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+37,prefill,block 2,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+38,prefill,block 2,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+39,prefill,block 2,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+40,prefill,block 2,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+41,prefill,block 2,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+42,prefill,block 2,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+43,prefill,block 2,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+44,prefill,block 2,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+45,prefill,block 2,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+46,prefill,block 2,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+47,prefill,block 2,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+48,prefill,block 2,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+49,prefill,block 2,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+50,prefill,block 2,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+51,prefill,block 2,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+52,prefill,block 3,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+53,prefill,block 3,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+54,prefill,block 3,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+55,prefill,block 3,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+56,prefill,block 3,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+57,prefill,block 3,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+58,prefill,block 3,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+59,prefill,block 3,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+60,prefill,block 3,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+61,prefill,block 3,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+62,prefill,block 3,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+63,prefill,block 3,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+64,prefill,block 3,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+65,prefill,block 3,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+66,prefill,block 3,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+67,prefill,block 3,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+68,prefill,block 4,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+69,prefill,block 4,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+70,prefill,block 4,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+71,prefill,block 4,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+72,prefill,block 4,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+73,prefill,block 4,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+74,prefill,block 4,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+75,prefill,block 4,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+76,prefill,block 4,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+77,prefill,block 4,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+78,prefill,block 4,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+79,prefill,block 4,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+80,prefill,block 4,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+81,prefill,block 4,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+82,prefill,block 4,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+83,prefill,block 4,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+84,prefill,block 5,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+85,prefill,block 5,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+86,prefill,block 5,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+87,prefill,block 5,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+88,prefill,block 5,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+89,prefill,block 5,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+90,prefill,block 5,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+91,prefill,block 5,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+92,prefill,block 5,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+93,prefill,block 5,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+94,prefill,block 5,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+95,prefill,block 5,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+96,prefill,block 5,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+97,prefill,block 5,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+98,prefill,block 5,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+99,prefill,block 5,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+100,prefill,block 6,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+101,prefill,block 6,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+102,prefill,block 6,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+103,prefill,block 6,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+104,prefill,block 6,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+105,prefill,block 6,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+106,prefill,block 6,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+107,prefill,block 6,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+108,prefill,block 6,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+109,prefill,block 6,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+110,prefill,block 6,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+111,prefill,block 6,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+112,prefill,block 6,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+113,prefill,block 6,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+114,prefill,block 6,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+115,prefill,block 6,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+116,prefill,block 7,ln_1,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+117,prefill,block 7,q_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+118,prefill,block 7,k_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+119,prefill,block 7,v_proj,linear / GEMM,1x4x64,1x4x64,16384,16384,1024,1024,0,0,0,17408,1024,18432,0.888889,Attention projection for current token span.
+120,prefill,block 7,kv cache append,KV-cache write,K/V 1x16x4x4,K/V cache 1x16x4x4,0,0,2048,0,0,2048,0,2048,2048,4096,0.000000,Writes newly computed K/V into the per-layer cache.
+121,prefill,block 7,attention scores QK^T,matmul,"Q 1x16x4x4, K 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,1024,2048,1024,4096,0.250000,Compares current queries against available keys.
+122,prefill,block 7,causal mask,elementwise mask,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,Masks future positions before softmax.
+123,prefill,block 7,softmax,reduction,1x16x4x4,1x16x4x4,0,0,1024,1024,0,0,1024,1024,1024,3072,0.000000,Normalizes attention scores over key tokens.
+124,prefill,block 7,attention value matmul,matmul,"probs 1x16x4x4, V 1x16x4x4",1x16x4x4,1024,0,2048,1024,0,0,0,2048,1024,3072,0.333333,Mixes available value vectors using attention probabilities.
+125,prefill,block 7,attention out_proj,linear / GEMM,1x4x64,1x4x64,16384,16640,1024,1024,0,0,0,17664,1024,18688,0.876712,Mixes attention heads back into hidden dimension.
+126,prefill,block 7,attention residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+127,prefill,block 7,ln_2,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+128,prefill,block 7,mlp c_fc,linear / GEMM,1x4x64,1x4x256,65536,66560,1024,4096,0,0,0,67584,4096,71680,0.914286,MLP expansion.
+129,prefill,block 7,GELU,elementwise activation,1x4x256,1x4x256,0,0,4096,4096,0,0,0,4096,4096,8192,0.000000,New GELU activation.
+130,prefill,block 7,mlp c_proj,linear / GEMM,1x4x256,1x4x64,65536,65792,4096,1024,0,0,0,69888,1024,70912,0.924188,MLP projection back to hidden size.
+131,prefill,block 7,MLP residual add,elementwise add,1x4x64 + 1x4x64,1x4x64,0,0,2048,1024,0,0,0,2048,1024,3072,0.000000,Residual stream add.
+132,prefill,output,final ln_f,LayerNorm,1x4x64,1x4x64,0,512,1024,1024,0,0,0,1536,1024,2560,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+133,prefill,output,lm_head,linear / GEMM,1x4x64,1x4x50257,12865792,12865792,1024,804112,0,0,0,12866816,804112,13670928,0.941106,Vocabulary projection using tied token embedding weights.
+134,prefill,output,greedy argmax,CPU sampling,1x50257,1,0,0,201028,8,0,0,0,201028,8,201036,0.000000,CPU-side token selection for now.
+135,decode,input,token embedding lookup,embedding lookup,1x1,1x1x64,0,256,8,256,0,0,0,264,256,520,0.000000,Indexed reads from token embedding table 50257x64.
+136,decode,input,position embedding lookup,embedding lookup,1x1,1x1x64,0,256,8,256,0,0,0,264,256,520,0.000000,Indexed reads from position table 2048x64.
+137,decode,input,embedding residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+138,decode,block 0,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+139,decode,block 0,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+140,decode,block 0,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+141,decode,block 0,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+142,decode,block 0,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+143,decode,block 0,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+144,decode,block 0,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+145,decode,block 0,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+146,decode,block 0,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+147,decode,block 0,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+148,decode,block 0,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+149,decode,block 0,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+150,decode,block 0,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+151,decode,block 0,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+152,decode,block 0,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+153,decode,block 0,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+154,decode,block 1,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+155,decode,block 1,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+156,decode,block 1,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+157,decode,block 1,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+158,decode,block 1,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+159,decode,block 1,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+160,decode,block 1,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+161,decode,block 1,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+162,decode,block 1,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+163,decode,block 1,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+164,decode,block 1,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+165,decode,block 1,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+166,decode,block 1,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+167,decode,block 1,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+168,decode,block 1,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+169,decode,block 1,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+170,decode,block 2,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+171,decode,block 2,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+172,decode,block 2,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+173,decode,block 2,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+174,decode,block 2,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+175,decode,block 2,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+176,decode,block 2,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+177,decode,block 2,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+178,decode,block 2,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+179,decode,block 2,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+180,decode,block 2,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+181,decode,block 2,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+182,decode,block 2,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+183,decode,block 2,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+184,decode,block 2,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+185,decode,block 2,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+186,decode,block 3,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+187,decode,block 3,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+188,decode,block 3,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+189,decode,block 3,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+190,decode,block 3,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+191,decode,block 3,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+192,decode,block 3,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+193,decode,block 3,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+194,decode,block 3,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+195,decode,block 3,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+196,decode,block 3,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+197,decode,block 3,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+198,decode,block 3,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+199,decode,block 3,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+200,decode,block 3,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+201,decode,block 3,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+202,decode,block 4,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+203,decode,block 4,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+204,decode,block 4,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+205,decode,block 4,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+206,decode,block 4,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+207,decode,block 4,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+208,decode,block 4,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+209,decode,block 4,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+210,decode,block 4,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+211,decode,block 4,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+212,decode,block 4,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+213,decode,block 4,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+214,decode,block 4,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+215,decode,block 4,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+216,decode,block 4,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+217,decode,block 4,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+218,decode,block 5,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+219,decode,block 5,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+220,decode,block 5,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+221,decode,block 5,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+222,decode,block 5,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+223,decode,block 5,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+224,decode,block 5,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+225,decode,block 5,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+226,decode,block 5,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+227,decode,block 5,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+228,decode,block 5,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+229,decode,block 5,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+230,decode,block 5,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+231,decode,block 5,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+232,decode,block 5,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+233,decode,block 5,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+234,decode,block 6,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+235,decode,block 6,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+236,decode,block 6,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+237,decode,block 6,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+238,decode,block 6,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+239,decode,block 6,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+240,decode,block 6,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+241,decode,block 6,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+242,decode,block 6,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+243,decode,block 6,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+244,decode,block 6,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+245,decode,block 6,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+246,decode,block 6,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+247,decode,block 6,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+248,decode,block 6,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+249,decode,block 6,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+250,decode,block 7,ln_1,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+251,decode,block 7,q_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+252,decode,block 7,k_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+253,decode,block 7,v_proj,linear / GEMM,1x1x64,1x1x64,4096,16384,256,256,0,0,0,16640,256,16896,0.242424,Attention projection for current token span.
+254,decode,block 7,kv cache append,KV-cache write,K/V 1x16x1x4,K/V cache 1x16x5x4,0,0,512,0,0,512,0,512,512,1024,0.000000,Writes newly computed K/V into the per-layer cache.
+255,decode,block 7,attention scores QK^T,matmul,"Q 1x16x1x4, K 1x16x5x4",1x16x1x5,320,0,256,320,1280,0,320,1536,320,2176,0.147059,Compares current queries against available keys.
+256,decode,block 7,causal mask,elementwise mask,1x16x1x5,1x16x1x5,0,0,320,320,0,0,0,320,320,640,0.000000,Masks future positions before softmax.
+257,decode,block 7,softmax,reduction,1x16x1x5,1x16x1x5,0,0,320,320,0,0,320,320,320,960,0.000000,Normalizes attention scores over key tokens.
+258,decode,block 7,attention value matmul,matmul,"probs 1x16x1x5, V 1x16x5x4",1x16x1x4,320,0,320,256,1280,0,0,1600,256,1856,0.172414,Mixes available value vectors using attention probabilities.
+259,decode,block 7,attention out_proj,linear / GEMM,1x1x64,1x1x64,4096,16640,256,256,0,0,0,16896,256,17152,0.238806,Mixes attention heads back into hidden dimension.
+260,decode,block 7,attention residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+261,decode,block 7,ln_2,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+262,decode,block 7,mlp c_fc,linear / GEMM,1x1x64,1x1x256,16384,66560,256,1024,0,0,0,66816,1024,67840,0.241509,MLP expansion.
+263,decode,block 7,GELU,elementwise activation,1x1x256,1x1x256,0,0,1024,1024,0,0,0,1024,1024,2048,0.000000,New GELU activation.
+264,decode,block 7,mlp c_proj,linear / GEMM,1x1x256,1x1x64,16384,65792,1024,256,0,0,0,66816,256,67072,0.244275,MLP projection back to hidden size.
+265,decode,block 7,MLP residual add,elementwise add,1x1x64 + 1x1x64,1x1x64,0,0,512,256,0,0,0,512,256,768,0.000000,Residual stream add.
+266,decode,output,final ln_f,LayerNorm,1x1x64,1x1x64,0,512,256,256,0,0,0,768,256,1024,0.000000,Reduction over hidden dimension plus gamma/beta affine.
+267,decode,output,lm_head,linear / GEMM,1x1x64,1x1x50257,3216448,12865792,256,201028,0,0,0,12866048,201028,13067076,0.246149,Vocabulary projection using tied token embedding weights.
+268,decode,output,greedy argmax,CPU sampling,1x50257,1,0,0,201028,8,0,0,0,201028,8,201036,0.000000,CPU-side token selection for now.
